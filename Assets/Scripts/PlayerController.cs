@@ -28,6 +28,7 @@ public class PlayerController : MonoBehaviour
     private float movementY;
 
     private bool isGameOver;
+    private bool hasPlayerInputMove;
     private float boostTimeRemaining;
     private float boostCooldownRemaining;
 
@@ -52,16 +53,12 @@ public class PlayerController : MonoBehaviour
         Vector2 movementVector = movementValue.Get<Vector2>();
         movementX = movementVector.x;
         movementY = movementVector.y;
+        hasPlayerInputMove = movementVector.sqrMagnitude > 0.001f;
     }
 
     void Update()
     {
-        if (Keyboard.current == null)
-        {
-            return;
-        }
-
-        if (Keyboard.current.rKey.wasPressedThisFrame)
+        if (IsRestartPressed())
         {
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             return;
@@ -70,6 +67,11 @@ public class PlayerController : MonoBehaviour
         if (isGameOver)
         {
             return;
+        }
+
+        if (!hasPlayerInputMove)
+        {
+            ReadFallbackMovement(out movementX, out movementY);
         }
 
         if (boostTimeRemaining > 0f)
@@ -82,16 +84,75 @@ public class PlayerController : MonoBehaviour
             boostCooldownRemaining -= Time.deltaTime;
         }
 
-        if (Keyboard.current.spaceKey.wasPressedThisFrame && IsGrounded())
+        if (IsJumpPressed() && IsGrounded())
         {
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
         }
 
-        if (Keyboard.current.leftShiftKey.wasPressedThisFrame && boostCooldownRemaining <= 0f)
+        if (IsBoostPressed() && boostCooldownRemaining <= 0f)
         {
             boostTimeRemaining = boostDuration;
             boostCooldownRemaining = boostDuration + boostCooldown;
         }
+    }
+
+    private bool IsRestartPressed()
+    {
+        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+        {
+            return true;
+        }
+#if ENABLE_LEGACY_INPUT_MANAGER
+        return Input.GetKeyDown(KeyCode.R);
+#else
+        return false;
+#endif
+    }
+
+    private bool IsJumpPressed()
+    {
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            return true;
+        }
+#if ENABLE_LEGACY_INPUT_MANAGER
+        return Input.GetKeyDown(KeyCode.Space);
+#else
+        return false;
+#endif
+    }
+
+    private bool IsBoostPressed()
+    {
+        if (Keyboard.current != null && Keyboard.current.leftShiftKey.wasPressedThisFrame)
+        {
+            return true;
+        }
+#if ENABLE_LEGACY_INPUT_MANAGER
+        return Input.GetKeyDown(KeyCode.LeftShift);
+#else
+        return false;
+#endif
+    }
+
+    private void ReadFallbackMovement(out float x, out float y)
+    {
+        x = 0f;
+        y = 0f;
+
+        if (Keyboard.current != null)
+        {
+            if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) x += 1f;
+            if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) x -= 1f;
+            if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed) y += 1f;
+            if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed) y -= 1f;
+            return;
+        }
+
+#if ENABLE_LEGACY_INPUT_MANAGER
+        x = Input.GetAxisRaw("Horizontal");
+        y = Input.GetAxisRaw("Vertical");
+#endif
     }
 
     private bool IsGrounded()
