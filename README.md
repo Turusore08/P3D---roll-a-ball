@@ -31,10 +31,3 @@ Pada `PlayerController.cs`, ditambahkan 3 mekanik ekstra tanpa perlu mengubah as
    - Buat `Enemy` (beri tag **`Enemy`**), tambahkan `NavMeshAgent` dan `EnemyMovement.cs` (assign `Player`).
 6. **Test & Build**:
    - Jalankan di Play Mode, pastikan tidak ada error di Console, lalu lakukan **File > Build Settings > Build**.
-7. **Unggah ke GitHub**:
-   ```bash
-   git add .
-   git commit -m "Complete Roll-a-Ball Unity 6.3 tutorial with Jump/Boost/Restart mod"
-   git push -u origin main
-   ```
-   File `.gitignore` sudah memastikan `Assets/`, `Packages/`, dan `ProjectSettings/` ikut terunggah, sedangkan `Library/`, `Temp/`, dan `Logs/` otomatis diabaikan.
